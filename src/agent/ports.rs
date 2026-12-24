@@ -353,6 +353,13 @@ pub fn default_ports(client: ClientType) -> &'static [(u16, PortLabel)] {
             (30303, PortLabel::ElP2PTcp),
             (30303, PortLabel::ElDiscovery),
         ],
+        // WebSocket shares the HTTP port unless --ws.port is set.
+        ClientType::Ethrex => &[
+            (8545, PortLabel::ElJsonRpc),
+            (8551, PortLabel::ElEngineApi),
+            (30303, PortLabel::ElP2PTcp),
+            (30303, PortLabel::ElDiscovery),
+        ],
         // Consensus clients.
         ClientType::Lighthouse => &[
             (5052, PortLabel::ClBeaconApi),
@@ -393,7 +400,7 @@ pub fn default_ports(client: ClientType) -> &'static [(u16, PortLabel)] {
             (9001, PortLabel::ClP2PQuic),
             (9000, PortLabel::ClDiscovery),
         ],
-        // No defaults for unknown or ethrex.
+        // No defaults for unknown.
         _ => &[],
     }
 }
@@ -435,6 +442,13 @@ fn port_flags(client: ClientType) -> &'static [(&'static str, PortLabel)] {
             ("--JsonRpc.EnginePort", PortLabel::ElEngineApi),
             ("--Network.P2PPort", PortLabel::ElP2PTcp),
             ("--Network.DiscoveryPort", PortLabel::ElDiscovery),
+        ],
+        ClientType::Ethrex => &[
+            ("--http.port", PortLabel::ElJsonRpc),
+            ("--ws.port", PortLabel::ElWebSocket),
+            ("--authrpc.port", PortLabel::ElEngineApi),
+            ("--p2p.port", PortLabel::ElP2PTcp),
+            ("--discovery.port", PortLabel::ElDiscovery),
         ],
         ClientType::Lighthouse => &[
             ("--http-port", PortLabel::ClBeaconApi),
@@ -761,6 +775,15 @@ mod tests {
     }
 
     #[test]
+    fn test_default_ports_ethrex() {
+        let ports = default_ports(ClientType::Ethrex);
+        assert_contains_label(ports, 8545, PortLabel::ElJsonRpc);
+        assert_contains_label(ports, 8551, PortLabel::ElEngineApi);
+        assert_contains_label(ports, 30303, PortLabel::ElP2PTcp);
+        assert_contains_label(ports, 30303, PortLabel::ElDiscovery);
+    }
+
+    #[test]
     fn test_default_ports_ethlambda() {
         let ports = default_ports(ClientType::Ethlambda);
         assert_contains_label(ports, 5052, PortLabel::ClBeaconApi);
@@ -861,6 +884,18 @@ mod tests {
         assert_contains_label(&ports, 5052, PortLabel::ClBeaconApi);
         assert_contains_label(&ports, 9000, PortLabel::ClP2PTcp);
         assert_contains_label(&ports, 9000, PortLabel::ClDiscovery);
+    }
+
+    #[test]
+    fn test_parse_ports_ethrex() {
+        let cmdline = "ethrex --http.port=8645 --ws.port 8646 --authrpc.port=8651 --p2p.port=30403 --discovery.port 30404 --metrics.port=9091";
+        let ports = parse_ports_from_cmdline(cmdline, ClientType::Ethrex);
+        assert_eq!(ports.len(), 5);
+        assert_contains_label(&ports, 8645, PortLabel::ElJsonRpc);
+        assert_contains_label(&ports, 8646, PortLabel::ElWebSocket);
+        assert_contains_label(&ports, 8651, PortLabel::ElEngineApi);
+        assert_contains_label(&ports, 30403, PortLabel::ElP2PTcp);
+        assert_contains_label(&ports, 30404, PortLabel::ElDiscovery);
     }
 
     #[test]
