@@ -10,7 +10,7 @@ eBPF agent that monitors Ethereum execution and consensus layer processes at the
 
 **Execution Layer:** Geth, Reth, Besu, Nethermind, Erigon
 
-**Consensus Layer:** Prysm, Lighthouse, Teku, Lodestar, Nimbus
+**Consensus Layer:** Prysm, Lighthouse, Teku, Lodestar, Nimbus, ethlambda
 
 ## Event Types
 

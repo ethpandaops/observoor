@@ -130,7 +130,7 @@ deploy/
 
 **Execution Layer:** Geth, Reth, Besu, Nethermind, Erigon
 
-**Consensus Layer:** Prysm, Lighthouse, Teku, Lodestar, Nimbus
+**Consensus Layer:** Prysm, Lighthouse, Teku, Lodestar, Nimbus, ethlambda
 
 ## Event Types
 

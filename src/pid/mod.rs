@@ -29,6 +29,7 @@ pub const DEFAULT_PROCESS_NAMES: &[&str] = &[
     "nimbus",
     "nimbus_beacon_n",
     "grandine",
+    "ethlambda",
     // Generic runtimes (client type resolved via cmdline)
     "java",
     "dotnet",
@@ -312,6 +313,7 @@ fn client_type_from_comm(comm: &str) -> Option<ClientType> {
         "lodestar" => Some(ClientType::Lodestar),
         "nimbus" | "nimbus_beacon_n" => Some(ClientType::Nimbus),
         "grandine" => Some(ClientType::Grandine),
+        "ethlambda" => Some(ClientType::Ethlambda),
         _ => None,
     }
 }
@@ -336,6 +338,9 @@ fn client_type_from_cmdline(cmdline: &str) -> Option<ClientType> {
     }
     if lower.contains("grandine") {
         return Some(ClientType::Grandine);
+    }
+    if lower.contains("ethlambda") {
+        return Some(ClientType::Ethlambda);
     }
     if lower.contains("ethrex") {
         return Some(ClientType::Ethrex);
@@ -420,6 +425,10 @@ mod tests {
             client_type_from_comm("grandine"),
             Some(ClientType::Grandine)
         );
+        assert_eq!(
+            client_type_from_comm("ethlambda"),
+            Some(ClientType::Ethlambda)
+        );
     }
 
     #[test]
@@ -450,6 +459,12 @@ mod tests {
         assert_eq!(
             client_type_from_cmdline("/usr/bin/grandine --network mainnet"),
             Some(ClientType::Grandine),
+        );
+        assert_eq!(
+            client_type_from_cmdline(
+                "/usr/local/bin/ethlambda beacon --execution-endpoint=http://el-1-geth-ethlambda:8551"
+            ),
+            Some(ClientType::Ethlambda),
         );
         assert_eq!(
             client_type_from_cmdline("/usr/bin/ethrex --config=foo"),
@@ -483,7 +498,7 @@ mod tests {
 
     #[test]
     fn test_default_process_names_count() {
-        assert_eq!(DEFAULT_PROCESS_NAMES.len(), 19);
+        assert_eq!(DEFAULT_PROCESS_NAMES.len(), 20);
     }
 
     #[test]
