@@ -16,7 +16,8 @@ beacon:
 
 # Process discovery (optional - defaults to all known Ethereum clients)
 # If omitted, searches for: geth, reth, besu, nethermind, erigon,
-# lighthouse, prysm, beacon-chain, validator, teku, lodestar, nimbus
+# lighthouse, prysm, beacon-chain, validator, teku, lodestar, nimbus,
+# grandine, ethlambda
 pid:
   # Option 1: Discover by process name (scans /proc)
   # process_names:

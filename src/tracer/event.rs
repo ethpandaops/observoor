@@ -187,11 +187,12 @@ pub enum ClientType {
     Nimbus = 10,
     Ethrex = 11,
     Grandine = 12,
+    Ethlambda = 13,
 }
 
 /// Maximum ClientType value, used for array sizing.
 #[allow(dead_code)]
-pub const MAX_CLIENT_TYPE: usize = 12;
+pub const MAX_CLIENT_TYPE: usize = 13;
 /// Number of ClientType variants including Unknown.
 pub const CLIENT_TYPE_CARDINALITY: usize = MAX_CLIENT_TYPE + 1;
 
@@ -212,6 +213,7 @@ impl ClientType {
             Self::Nimbus => "nimbus",
             Self::Ethrex => "ethrex",
             Self::Grandine => "grandine",
+            Self::Ethlambda => "ethlambda",
         }
     }
 
@@ -231,6 +233,7 @@ impl ClientType {
             10 => Some(Self::Nimbus),
             11 => Some(Self::Ethrex),
             12 => Some(Self::Grandine),
+            13 => Some(Self::Ethlambda),
             _ => None,
         }
     }
@@ -250,6 +253,7 @@ impl ClientType {
             Self::Nimbus,
             Self::Ethrex,
             Self::Grandine,
+            Self::Ethlambda,
         ]
     }
 
@@ -269,6 +273,7 @@ impl ClientType {
             Self::Nimbus,
             Self::Ethrex,
             Self::Grandine,
+            Self::Ethlambda,
         ]
     }
 
@@ -544,7 +549,7 @@ mod tests {
             let ct = ClientType::from_u8(i).expect("valid client type");
             assert_eq!(ct as u8, i);
         }
-        assert!(ClientType::from_u8(13).is_none());
+        assert!(ClientType::from_u8(14).is_none());
     }
 
     #[test]
@@ -582,19 +587,20 @@ mod tests {
         assert_eq!(ClientType::Unknown.to_string(), "unknown");
         assert_eq!(ClientType::Ethrex.to_string(), "ethrex");
         assert_eq!(ClientType::Grandine.to_string(), "grandine");
+        assert_eq!(ClientType::Ethlambda.to_string(), "ethlambda");
     }
 
     #[test]
     fn test_all_client_types() {
         let all = ClientType::all();
-        assert_eq!(all.len(), 12);
+        assert_eq!(all.len(), 13);
         assert!(!all.contains(&ClientType::Unknown));
     }
 
     #[test]
     fn test_all_client_names_includes_unknown() {
         let names = ClientType::all_names();
-        assert_eq!(names.len(), 13);
+        assert_eq!(names.len(), 14);
         assert!(names.contains(&"unknown".to_string()));
     }
 

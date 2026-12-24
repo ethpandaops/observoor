@@ -387,6 +387,12 @@ pub fn default_ports(client: ClientType) -> &'static [(u16, PortLabel)] {
             (9000, PortLabel::ClP2PTcp),
             (9000, PortLabel::ClDiscovery),
         ],
+        ClientType::Ethlambda => &[
+            (5052, PortLabel::ClBeaconApi),
+            (9001, PortLabel::ClP2PTcp),
+            (9001, PortLabel::ClP2PQuic),
+            (9000, PortLabel::ClDiscovery),
+        ],
         // No defaults for unknown or ethrex.
         _ => &[],
     }
@@ -467,6 +473,13 @@ fn port_flags(client: ClientType) -> &'static [(&'static str, PortLabel)] {
             ("--discovery-port-ipv6", PortLabel::ClDiscovery),
             ("--enr-tcp-port-ipv6", PortLabel::ClP2PTcp),
             ("--enr-udp-port-ipv6", PortLabel::ClDiscovery),
+        ],
+        // --gossipsub-port is bound on UDP for QUIC and on TCP.
+        ClientType::Ethlambda => &[
+            ("--api-port", PortLabel::ClBeaconApi),
+            ("--gossipsub-port", PortLabel::ClP2PTcp),
+            ("--gossipsub-port", PortLabel::ClP2PQuic),
+            ("--discovery.port", PortLabel::ClDiscovery),
         ],
         _ => &[],
     }
@@ -748,6 +761,15 @@ mod tests {
     }
 
     #[test]
+    fn test_default_ports_ethlambda() {
+        let ports = default_ports(ClientType::Ethlambda);
+        assert_contains_label(ports, 5052, PortLabel::ClBeaconApi);
+        assert_contains_label(ports, 9001, PortLabel::ClP2PTcp);
+        assert_contains_label(ports, 9001, PortLabel::ClP2PQuic);
+        assert_contains_label(ports, 9000, PortLabel::ClDiscovery);
+    }
+
+    #[test]
     fn test_default_ports_unknown() {
         let ports = default_ports(ClientType::Unknown);
         assert!(ports.is_empty());
@@ -839,6 +861,18 @@ mod tests {
         assert_contains_label(&ports, 5052, PortLabel::ClBeaconApi);
         assert_contains_label(&ports, 9000, PortLabel::ClP2PTcp);
         assert_contains_label(&ports, 9000, PortLabel::ClDiscovery);
+    }
+
+    #[test]
+    fn test_parse_ports_ethlambda() {
+        let cmdline =
+            "ethlambda beacon --api-port=5152 --metrics-port=5154 --gossipsub-port 9101 --discovery.port=9100";
+        let ports = parse_ports_from_cmdline(cmdline, ClientType::Ethlambda);
+        assert_eq!(ports.len(), 4);
+        assert_contains_label(&ports, 5152, PortLabel::ClBeaconApi);
+        assert_contains_label(&ports, 9101, PortLabel::ClP2PTcp);
+        assert_contains_label(&ports, 9101, PortLabel::ClP2PQuic);
+        assert_contains_label(&ports, 9100, PortLabel::ClDiscovery);
     }
 
     #[test]
